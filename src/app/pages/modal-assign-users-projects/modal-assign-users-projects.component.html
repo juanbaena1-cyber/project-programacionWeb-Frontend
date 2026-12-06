@@ -1,0 +1,44 @@
+<div class="col-lg-12 col-md-12 col-sm-12">
+  <h2 mat-dialog-title>Asignar usuarios</h2>
+  <div mat-dialog-content>
+    <p class="project-name">Proyecto: <strong>{{ data.projectName }}</strong></p>
+
+    @if (isLoading) {
+      <div class="state-container">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    } @else if (loadError) {
+      <p class="error-message">{{ loadError }}</p>
+    } @else {
+      @if (assignedUsers.length > 0) {
+        <p class="assigned-info">
+          Ya participan ({{ assignedUsers.length }}): {{ assignedNames }}
+        </p>
+      }
+
+      @if (availableUsers.length === 0) {
+        <p class="info-message">No hay más usuarios disponibles para asignar a este proyecto.</p>
+      } @else {
+        <form [formGroup]="formAssign">
+          <mat-form-field class="w-100 mt-3" appearance="outline">
+            <mat-label>Usuarios</mat-label>
+            <mat-select formControlName="usuario_ids" multiple>
+              @for (user of availableUsers; track user.id) {
+                <mat-option [value]="user.id">{{ user.nombre }} ({{ user.email }})</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Puedes seleccionar varios usuarios a la vez.</mat-hint>
+          </mat-form-field>
+        </form>
+      }
+    }
+  </div>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close [disabled]="isSaving">Cancelar</button>
+    <button mat-button cdkFocusInitial
+      [disabled]="isLoading || !!loadError || availableUsers.length === 0 || formAssign.invalid || isSaving"
+      (click)="onSubmit()">
+      Asignar
+    </button>
+  </mat-dialog-actions>
+</div>

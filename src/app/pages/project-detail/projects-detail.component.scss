@@ -1,0 +1,36 @@
+.loading-container {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.error-box {
+  padding: 16px 0;
+
+  p {
+    margin-bottom: 16px;
+    color: #d32f2f;
+  }
+}
+
+.project-info {
+  margin-bottom: 8px;
+}
+
+.info-label {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.65;
+}
+
+.info-value {
+  margin: 4px 0 0;
+  font-size: 15px;
+  white-space: pre-line;
+}
+
+.no-data-message {
+  margin: 16px;
+}
