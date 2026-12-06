@@ -26,7 +26,7 @@ export const ROUTES: RouteInfo[] = [
     badgeClass: '',
     submenu: [],
     rolAuthority: [ROLES.ADMIN],
-    active: false
+    active: true
   },  
   {
     path: '/page/users',

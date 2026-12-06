@@ -1,9 +1,11 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogModule, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import Swal from 'sweetalert2';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { getApiErrorMessage, Project, ProjectsService } from 'app/services/projects/projects.service';
 
@@ -11,24 +13,19 @@ import { getApiErrorMessage, Project, ProjectsService } from 'app/services/proje
  * Sirve para crear y para editar un proyecto:
  *  - sin data           -> modo creación
  *  - data = { project } -> modo edición
+ * El administrador responsable lo toma el backend del token, por eso no se pide aquí.
  */
 @Component({
-  selector: 'app-modal-create-project',
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule
-  ],
-  templateUrl: './modal-create-project.component.html',
-  styleUrl: './modal-create-project.component.scss'
+    selector: 'app-modal-create-project',
+    imports: [FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatDialogActions, MatDialogClose, MatDialogTitle, MatDialogContent, ReactiveFormsModule],
+    templateUrl: './modal-create-project.component.html',
+    styleUrl: './modal-create-project.component.scss'
 })
 export class ModalCreateProjectComponent implements OnInit {
 
-  formProject!: FormGroup;
-  isEditMode = false;
-  isSaving = false;
+  formCreateProject!: FormGroup;
+  isEditMode: boolean = false;
+  isSaving: boolean = false;
 
   readonly maxNameLength = 255;
   readonly maxDescriptionLength = 255;
@@ -38,56 +35,61 @@ export class ModalCreateProjectComponent implements OnInit {
     private readonly _formBuilder: FormBuilder,
     private readonly _projectsService: ProjectsService,
     private readonly dialogRef: MatDialogRef<ModalCreateProjectComponent>,
-    private readonly _snackBar: MatSnackBar
+    private readonly _snackBar: MatSnackBar,
   ) {
-    this.createForm();
+    this.createFormProjects();
   }
 
   ngOnInit(): void {
     if (this.data?.project) {
       this.isEditMode = true;
-      this.formProject.patchValue({
+      this.formCreateProject.patchValue({
         nombre: this.data.project.nombre,
         descripcion: this.data.project.descripcion ?? ''
       });
     }
   }
 
-  private createForm(): void {
-    this.formProject = this._formBuilder.group({
+  createFormProjects() {
+    this.formCreateProject = this._formBuilder.group({
       nombre: ['', [Validators.required, Validators.maxLength(this.maxNameLength), Validators.pattern(/\S/)]],
       descripcion: ['', [Validators.maxLength(this.maxDescriptionLength)]]
     });
   }
 
-  onSubmit(): void {
-    if (this.formProject.invalid || this.isSaving) {
-      this.formProject.markAllAsTouched();
+  onSubmit() {
+    if (this.formCreateProject.invalid) {
+      Swal.fire('Error', 'Por favor completa todos los campos', 'error');
       return;
     }
 
-    const payload = {
-      nombre: String(this.formProject.value.nombre).trim(),
-      descripcion: String(this.formProject.value.descripcion ?? '').trim()
+    if (this.isSaving) {
+      return;
+    }
+
+    const projectDataInformation = {
+      nombre: String(this.formCreateProject.get('nombre')?.value).trim(),
+      descripcion: String(this.formCreateProject.get('descripcion')?.value ?? '').trim()
     };
 
     this.isSaving = true;
 
     const request$ = this.isEditMode
-      ? this._projectsService.updateProject(this.data!.project!.id, payload)
-      : this._projectsService.createProject(payload);
+      ? this._projectsService.updateProject(this.data!.project!.id, projectDataInformation)
+      : this._projectsService.createProject(projectDataInformation);
 
     request$.subscribe({
       next: () => {
         const message = this.isEditMode ? 'Proyecto actualizado correctamente' : 'Proyecto creado correctamente';
         this._snackBar.open(message, 'Cerrar', { duration: 5000 });
+        this.formCreateProject.reset();
         this.dialogRef.close(true);
       },
       error: (error) => {
         this.isSaving = false;
         const fallback = this.isEditMode
-          ? 'No se pudo actualizar el proyecto. Intenta nuevamente.'
-          : 'No se pudo crear el proyecto. Intenta nuevamente.';
+          ? 'No se pudo actualizar el proyecto. Por favor, intenta nuevamente.'
+          : 'Ocurrió un error inesperado. Por favor, intenta nuevamente.';
         this._snackBar.open(getApiErrorMessage(error, fallback), 'Cerrar', { duration: 5000 });
       }
     });
