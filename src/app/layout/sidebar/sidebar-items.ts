@@ -52,6 +52,6 @@ export const ROUTES: RouteInfo[] = [
     badgeClass: '',
     submenu: [],
     rolAuthority: [ROLES.USER],
-    active: false
+    active: true
   },  
 ];

@@ -45,8 +45,8 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    const accessToken = sessionStorage.getItem('accessToken');
-    return accessToken !== null;
+    const decodedToken = this.getAuthFromSessionStorage();
+    return typeof decodedToken === 'object' && decodedToken !== null;
   }
 
   getAuthFromSessionStorage(): any {
@@ -86,7 +86,10 @@ export class AuthService {
   }
 
   logout() {
+    sessionStorage.removeItem('accessToken');
     sessionStorage.removeItem('token');
+    sessionStorage.removeItem('currentUser');
+    this.currentUserSubject.next({});
     this.router.navigate(['/authentication/signin'], {
       queryParams: {},
     });
@@ -103,11 +106,11 @@ export class AuthService {
   }
 
   setToken(token: string): void {
-    sessionStorage.setItem('token', token);
+    sessionStorage.setItem('accessToken', token);
   }
 
   getToken(): string | null {
-    return sessionStorage.getItem('token');
+    return sessionStorage.getItem('accessToken');
   }
 
   isAdminLogged() {
